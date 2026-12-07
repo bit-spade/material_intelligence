@@ -14,8 +14,8 @@ from pydantic import ValidationError
 
 from material_intelligence.api.schemas.ecoscore import AlternativeCandidates, ExtractedProduct
 from material_intelligence.api.utils import fetch_product_link, pdf_text
+from material_intelligence.config import GEMINI_MODEL as MODEL
 
-MODEL = "gemini-3.1-flash-lite"
 
 
 class EvidenceError(Exception):
