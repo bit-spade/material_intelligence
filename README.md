@@ -128,15 +128,8 @@ streamlit run src/material_intelligence/frontend/streamlit.py
 ### Room image scanning
 
 Room scanning uses **Gemini 3.1 Flash-Lite**, the same model and
-`GEMINI_API_KEY` used for evidence extraction and alternative suggestions. No
+used for evidence extraction and alternative suggestions. No
 GPU or model download is needed.
-
-For local use, add `GEMINI_API_KEY` to `.env`. For Streamlit Cloud, add it as a
-top-level secret in **Settings → Secrets**:
-
-```toml
-GEMINI_API_KEY = "your_gemini_api_key_here"
-```
 
 Choose **Scan a room image**, upload a JPG, PNG, or WebP file, and click
 **Detect interior items**. The app sends the room image to Google and converts
@@ -171,10 +164,11 @@ Branch: main
 Main file: src/material_intelligence/frontend/streamlit.py
 ```
 
-Add the Gemini API key in the app's **Settings → Secrets** to enable live extraction and sourcing.
+Add the Gemini and Google Lens API keys in the app's **Settings → Secrets** to enable live extraction and sourcing.
 
 ```toml
 GEMINI_API_KEY = "your_gemini_api_key_here"
+SERPAPI_API_KEY = "your_serp_api_key_here"
 ```
 
 The API key must not be committed to the repository. For local development, store it in a `.env` file, which is excluded by `.gitignore`.
@@ -188,6 +182,7 @@ The API key must not be committed to the repository. For local development, stor
 - Elizaveta Mishchanka
 - Fiodor Kurmanov
 - Viacheslav Tkachenka
+- Yutong Liu
 
 ### Academic Supervisor
 
