@@ -44,7 +44,7 @@ Material mass equals quantity multiplied by mass per functional unit. Project ca
 - **Data validation:** Pydantic
 - **AI integration:** Google Gemini through LangChain for evidence extraction and alternative sourcing
 - **Document processing:** PyPDF and `docx2txt`
-- **Room image detection:** Qwen2.5-VL through Transformers with optional SerpApi visual search
+- **Room image detection:** Gemini using the same API key and model as assessment, with optional SerpApi visual search
 - **Configuration:** Environment variables loaded with `python-dotenv`
 - **Dependency management:** `pyproject.toml` and `uv.lock`
 
@@ -109,7 +109,7 @@ GEMINI_API_KEY=your_gemini_api_key_here
 SERPAPI_API_KEY=your_serpapi_api_key_here
 ```
 
-Gemini reads product evidence and searches for live alternatives. With the key unset, the app can score pre-extracted evidence and use group defaults. The SerpApi key enables optional visual search. Keep both keys in environment variables or local secrets.
+Gemini scans room images, reads product evidence, and suggests alternatives. With the key unset, the app can score pre-extracted evidence and use group defaults. The SerpApi key enables optional visual search. Keep both keys in environment variables or local secrets.
 
 ## Running the Application
 
@@ -127,14 +127,31 @@ streamlit run src/material_intelligence/frontend/streamlit.py
 
 ### Room image scanning
 
-Install the optional vision dependencies on the app host with a CUDA-compatible GPU and driver.
+Room scanning uses **Gemini 3.1 Flash-Lite**, the same model and
+`GEMINI_API_KEY` used for evidence extraction and alternative suggestions. No
+GPU or model download is needed.
 
-```bash
-uv sync --extra vision
-uv run --extra vision streamlit run src/material_intelligence/frontend/streamlit.py
+For local use, add `GEMINI_API_KEY` to `.env`. For Streamlit Cloud, add it as a
+top-level secret in **Settings → Secrets**:
+
+```toml
+GEMINI_API_KEY = "your_gemini_api_key_here"
 ```
 
-The first scan downloads the Qwen2.5-VL-7B-Instruct weights. The app loads the model on demand with 4-bit quantization. Select **Scan a room image**, upload a JPG, PNG, or WebP file, and review the detected items. You can add the detected labels directly to the verification list. Clicking **Find visual matches** sends the selected item crop and the item's label to SerpApi and offers product links to review. [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) · [SerpApi image upload](https://serpapi.com/google-lens-upload-an-image)
+Choose **Scan a room image**, upload a JPG, PNG, or WebP file, and click
+**Detect interior items**. The app sends the room image to Google and converts
+Gemini's normalized bounding boxes into item crops. Review labels and crops,
+then select **Review selected items** to add them to the verification list.
+Detection does not establish a product's identity or environmental properties;
+use product documentation for the assessment.
+
+**Find visual matches** is a separate optional feature: it sends the selected
+item crop and label to SerpApi and needs `SERPAPI_API_KEY`. You can scan rooms
+and assess products with only the Gemini key, and enter product links manually.
+
+References: [Gemini image understanding](https://ai.google.dev/gemini-api/docs/image-understanding)
+· [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite)
+· [SerpApi image upload](https://serpapi.com/google-lens-upload-an-image)
 
 ### Tests
 

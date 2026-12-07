@@ -1,5 +1,7 @@
 from pathlib import Path
 
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+
 
 SYSTEM_PROMPT = """You are an assessment assistant for ECO-SCORE, a questionnaire for judging the
 environmental transparency and practices of interior finishing products

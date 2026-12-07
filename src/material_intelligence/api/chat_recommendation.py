@@ -6,7 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from material_intelligence.api.schemas.ResponseSchema import RecommendationResult
 from material_intelligence.api.utils import load_questionnaire
-from material_intelligence.config import SYSTEM_PROMPT_RECOMMENDATION
+from material_intelligence.config import GEMINI_MODEL, SYSTEM_PROMPT_RECOMMENDATION
 
 
 def get_sustainable_recommendations(
@@ -28,7 +28,7 @@ def get_sustainable_recommendations(
     """
     api_key = api_key or os.getenv("GEMINI_API_KEY")
     llm = ChatGoogleGenerativeAI(
-        model="gemini-3.1-flash-lite", api_key=api_key, temperature=0.2
+        model=GEMINI_MODEL, api_key=api_key, temperature=0.2
     ).with_structured_output(RecommendationResult)
 
     questionnaire = load_questionnaire(category)
