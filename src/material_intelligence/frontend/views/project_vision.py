@@ -7,18 +7,22 @@ from material_intelligence.api.vision import (
     detect_room_items,
     find_visual_matches,
     open_room_image,
+    vision_available,
 )
 
 
 def room_image_materials() -> list[dict]:
-    st.caption("Qwen scans the room on the app’s server. A CUDA-enabled runtime is required.")
+    st.caption("Gemini scans your room photo for interior items. Review the labels and crops before adding them to your project.")
+    st.caption("Your room image is sent to Google for detection.")
+    if not vision_available():
+        st.info("Room scanning needs GEMINI_API_KEY in .env or Streamlit Secrets, the same key used for assessment.")
     image_file = st.file_uploader("Upload a room image", type=["jpg", "jpeg", "png", "webp"])
     if image_file is None:
         st.session_state.pop("room_scan", None)
         return []
 
     raw = image_file.getvalue()
-    image_id = hashlib.sha256(raw).hexdigest()
+    image_id = hashlib.sha256(b"gemini:" + raw).hexdigest()
     scan = st.session_state.get("room_scan")
     if scan is None or scan["image_id"] != image_id:
         scan = {"image_id": image_id, "detections": None, "matches": {}, "chosen": {}}
@@ -30,7 +34,7 @@ def room_image_materials() -> list[dict]:
         return []
     with st.expander("Room preview", expanded=scan["detections"] is None):
         st.image(image, width="stretch")
-    if st.button("Detect interior items", type="primary"):
+    if st.button("Detect interior items", type="primary", disabled=not vision_available()):
         try:
             with st.spinner("Detecting interior items…"):
                 scan["detections"] = detect_room_items(image)
